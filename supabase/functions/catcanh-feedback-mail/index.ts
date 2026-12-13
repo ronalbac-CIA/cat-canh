@@ -4,7 +4,8 @@
 // Cần secret RESEND_API_KEY (Supabase → Edge Functions → Secrets).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const TO = 'haibac@gmail.com';
+// Resend gói miễn phí (chưa xác minh tên miền) chỉ gửi được tới email chủ tài khoản Resend.
+const TO = 'ronalbac@gmail.com';
 const FROM = 'Cất Cánh <onboarding@resend.dev>';
 const KIND: Record<string, string> = { 'gop-y': 'Góp ý chung', 'loi': 'Báo lỗi', 'y-tuong': 'Ý tưởng', 'khac': 'Khác' };
 

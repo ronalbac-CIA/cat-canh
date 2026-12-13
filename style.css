@@ -427,3 +427,12 @@ span.abco{cursor:default}
 .okmsg{padding:10px 14px;border-radius:14px;background:var(--skybg);font-weight:700}
 .acbox{padding:16px 20px;border-radius:20px;background:var(--skybg);margin:14px 0 24px}
 @media(max-width:720px){.acct{order:2;margin-left:4px;padding:4px 8px;font-size:13px}.lvsw a{padding:5px 8px;font-size:13px}.top .logo span{font-size:20px}.lvsw{order:1}.nav{order:3}}
+
+/* Trang giới thiệu */
+.about h2{margin-top:30px}
+.ablist{padding-left:0;list-style:none;display:grid;gap:8px}
+.abcontact p:last-child{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:0}
+.abform{max-width:none}
+.abform textarea{resize:vertical;font:inherit;min-height:120px}
+.abform select{font:inherit}
+.foot a{color:inherit}

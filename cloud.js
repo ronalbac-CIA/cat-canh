@@ -176,6 +176,12 @@ function viewAccount(app) {
   };
 }
 window.viewAccount = viewAccount;
+// Góp ý: ghi vào bảng catcanh_feedback (ai cũng gửi được, không ai đọc được qua API).
+window.ccFeedback = async row => {
+  if (!sb) throw new Error('offline');
+  const { error } = await sb.from('catcanh_feedback').insert(row);
+  if (error) throw error;
+};
 
 const sayer = f => (t, ok) => { const p = f.querySelector('.amsg'); p.textContent = t; p.classList.toggle('ok', !!ok); };
 function form(sel, fn) {

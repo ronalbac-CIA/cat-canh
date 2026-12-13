@@ -977,17 +977,19 @@ const ROUTES = [
   [/^(rw|ls|sp)(\d)-(t\d+)$/, m => viewPart(m[1], +m[2], m[3]), 1],
   [/^mock$/, () => viewMock(), 'mock'],
   [/^mock-(t\d+)-(rw|ls)$/, m => viewMockRun(m[1], m[2]), 'mock'],
-  [/^account$/, () => window.viewAccount ? window.viewAccount(app) : notFound(), 'account']
+  [/^account$/, () => window.viewAccount ? window.viewAccount(app) : notFound(), 'account'],
+  [/^about$/, () => window.viewAbout ? window.viewAbout(app) : notFound(), 'about']
 ];
+const NEUTRAL = new Set(['home', 'account', 'about']); // trang chung, không đổi trình độ
 function route() {
   T.stop(); clearInterval(timer);
   let h = decodeURIComponent(location.hash.slice(1));
   // #movers, #flyers = trang trình độ; #m-… = trang Movers; còn lại = Flyers (giữ đường dẫn cũ).
   if (h === 'movers' || h === 'flyers') { setLevel(h); h = 'hub'; }
   else if (h.startsWith('m-')) { setLevel('movers'); h = h.slice(2); }
-  else if (h && h !== 'home' && h !== 'account') setLevel('flyers');
+  else if (h && !NEUTRAL.has(h)) setLevel('flyers');
   else if (!LV) setLevel('flyers');
-  $$('.lvsw a').forEach(a => a.classList.toggle('on', !!h && h !== 'home' && h !== 'account' && a.dataset.lv === LV.key));
+  $$('.lvsw a').forEach(a => a.classList.toggle('on', !!h && !NEUTRAL.has(h) && a.dataset.lv === LV.key));
   for (const [re, fn, nav] of ROUTES) {
     const m = h.match(re);
     if (m) {
@@ -1000,7 +1002,7 @@ function route() {
   }
   notFound();
 }
-addEventListener('hashchange', route);
+addEventListener('hashchange', e => { window.CCPrev = decodeURIComponent(e.oldURL.split('#')[1] || 'home'); route(); });
 // Cầu nối cho cloud.js (đăng nhập, đồng bộ tiến độ).
 window.CC = { get S() { return S; }, setS(x, quiet) { S = x; S.best = S.best || {}; S.known = S.known || {}; S.plan = S.plan || {}; S.lv = S.lv || {}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} setLevel(LV.key); if (!quiet) route(); }, route, esc };
 route();

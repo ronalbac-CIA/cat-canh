@@ -18,7 +18,7 @@ const KEY = 'bebaycao.v1';
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
 S.best = S.best || {}; S.known = S.known || {}; S.plan = S.plan || {}; S.lv = S.lv || {};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.cloudPush) window.cloudPush(); };
 const keep = (k, s, m) => { const o = BEST[k]; if (!o || s / m >= o.s / o.m) { BEST[k] = { s, m }; save(); } };
 
 // ---------- Giọng đọc tiếng Anh (Web Speech) ----------
@@ -585,7 +585,7 @@ function viewHub() {
       ${['rw', 'ls', 'sp'].map(k => { const p = skillProgress(k); return `<a class="skill s-${k}" href="#${LV.pre}${k}"><h2>${SK[k].t}</h2><p>${INFO[k].length} phần · ${SK[k].time}</p>${bar(p.done / p.tot * 100, `Đã luyện ${p.done}/${p.tot} bài${p.done ? ` · trung bình ${p.avg}%` : ''}`)}</a>`; }).join('')}
       <a class="skill s-mock" href="#${LV.pre}mock"><h2>Thi thử</h2><p>${TESTS.length} đề có tính giờ, chấm điểm và ước tính khiên</p>${bar(TESTS.filter(t => BEST[`mock-${t.id}-rw`]).length / TESTS.length * 100, `${TESTS.filter(t => BEST[`mock-${t.id}-rw`] || BEST[`mock-${t.id}-ls`]).length}/${TESTS.length} đề đã làm`)}</a>
     </div>
-    <p class="note">Tiến độ được lưu ngay trên trình duyệt của máy này. <button type="button" class="link" id="wipe">Xóa tiến độ</button></p>
+    <p class="note">${window.CCUser ? `Tiến độ được lưu vào tài khoản <b>${esc(window.CCUser.email)}</b>.` : `Tiến độ đang lưu trên máy này. <a href="#account">Đăng nhập</a> để lưu online, học tiếp trên máy khác.`} <button type="button" class="link" id="wipe">Xóa tiến độ</button></p>
   </div></section>`;
   $('#wipe').onclick = e => { if (e.target.dataset.sure) { S = { best: {}, known: {}, plan: {}, lv: {} }; save(); setLevel(LV.key); viewHub(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Bấm lần nữa để xóa hết'; } };
 }
@@ -976,7 +976,8 @@ const ROUTES = [
   [/^(rw|ls|sp)$/, m => viewSkill(m[1]), 1],
   [/^(rw|ls|sp)(\d)-(t\d+)$/, m => viewPart(m[1], +m[2], m[3]), 1],
   [/^mock$/, () => viewMock(), 'mock'],
-  [/^mock-(t\d+)-(rw|ls)$/, m => viewMockRun(m[1], m[2]), 'mock']
+  [/^mock-(t\d+)-(rw|ls)$/, m => viewMockRun(m[1], m[2]), 'mock'],
+  [/^account$/, () => window.viewAccount ? window.viewAccount(app) : notFound(), 'account']
 ];
 function route() {
   T.stop(); clearInterval(timer);
@@ -984,9 +985,9 @@ function route() {
   // #movers, #flyers = trang trình độ; #m-… = trang Movers; còn lại = Flyers (giữ đường dẫn cũ).
   if (h === 'movers' || h === 'flyers') { setLevel(h); h = 'hub'; }
   else if (h.startsWith('m-')) { setLevel('movers'); h = h.slice(2); }
-  else if (h && h !== 'home') setLevel('flyers');
+  else if (h && h !== 'home' && h !== 'account') setLevel('flyers');
   else if (!LV) setLevel('flyers');
-  $$('.lvsw a').forEach(a => a.classList.toggle('on', !!h && h !== 'home' && a.dataset.lv === LV.key));
+  $$('.lvsw a').forEach(a => a.classList.toggle('on', !!h && h !== 'home' && h !== 'account' && a.dataset.lv === LV.key));
   for (const [re, fn, nav] of ROUTES) {
     const m = h.match(re);
     if (m) {
@@ -1000,5 +1001,7 @@ function route() {
   notFound();
 }
 addEventListener('hashchange', route);
+// Cầu nối cho cloud.js (đăng nhập, đồng bộ tiến độ).
+window.CC = { get S() { return S; }, setS(x, quiet) { S = x; S.best = S.best || {}; S.known = S.known || {}; S.plan = S.plan || {}; S.lv = S.lv || {}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} setLevel(LV.key); if (!quiet) route(); }, route, esc };
 route();
 }

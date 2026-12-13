@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cất Cánh — ôn thi Cambridge Movers, Flyers</title>
-<meta name="claude:search" content="Website ôn thi tiếng Anh Cambridge cho trẻ em, trình độ Movers (A1) và Flyers (A2): từ vựng theo chủ đề có hình và phát âm, ngữ pháp giải thích bằng tiếng Việt có bài luyện, bài học kèm video, luyện từng phần Reading & Writing, Listening, Speaking và làm đề thi thử có tính giờ. Giao diện bầu trời xanh, vui nhộn cho học sinh tiểu học; lưu tiến độ trên máy. Còn gọi là luyện thi YLE, Starters, Movers, Flyers.">
+<meta name="claude:search" content="Website ôn thi tiếng Anh Cambridge cho trẻ em, trình độ Movers (A1) và Flyers (A2): từ vựng theo chủ đề có hình và phát âm, ngữ pháp giải thích bằng tiếng Việt có bài luyện, bài học kèm video, luyện từng phần Reading & Writing, Listening, Speaking và làm đề thi thử có tính giờ. Giao diện bầu trời xanh, vui nhộn cho học sinh tiểu học; lưu tiến độ trên máy hoặc trong tài khoản online. Còn gọi là luyện thi YLE, Starters, Movers, Flyers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
@@ -18,6 +18,7 @@
   </a>
   <div class="lvsw" role="group" aria-label="Chọn trình độ"><a href="#movers" data-lv="movers">Movers</a><a href="#flyers" data-lv="flyers">Flyers</a></div>
   <nav class="nav scroll" aria-label="Mục chính"></nav>
+  <a id="acct" class="acct" href="#account" hidden>Đăng nhập</a>
 </header>
 <main id="app"><p class="loading">Đang mở bài học…</p></main>
 <footer class="foot">
@@ -43,5 +44,7 @@
 <script src="data/movers/test3.js"></script>
 <script src="data/movers/test4.js"></script>
 <script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="cloud.js"></script>
 </body>
 </html>

@@ -164,7 +164,7 @@ function viewAccount(app) {
     if (error) throw error;
   });
   form('#fup', async (f, say) => {
-    const { data, error } = await sb.auth.signUp({ email: f.em.value.trim(), password: f.pw.value, options: { emailRedirectTo: SITE } });
+    const { data, error } = await sb.auth.signUp({ email: f.em.value.trim(), password: f.pw.value, options: { emailRedirectTo: SITE, data: { app: 'catcanh' } } });
     if (error) throw error;
     if (!data.session) say('Đã gửi email xác nhận. Mở email, bấm vào đường link, rồi quay lại đây đăng nhập. (Không thấy thì xem thư mục Spam.)', true);
   });

@@ -1,4 +1,4 @@
-// Tạo tự động bởi video/render.mjs — clip bài giảng (giọng Anh, phụ đề Việt).
+// Tạo tự động bởi video/render.mjs — clip bài giảng Flyers (giọng Anh, phụ đề Việt).
 window.FLY = window.FLY || { vocab: [], tests: [] };
 window.FLY.videos = {
  "rw1": {

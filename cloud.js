@@ -108,7 +108,7 @@ function viewAccount(app) {
         <p>Đang đăng nhập: <b>${esc(user.email)}</b></p>
         <p id="acst" class="small">${stateText()}</p>
         <p>Tiến độ của bé (điểm bài luyện, từ đã thuộc, lộ trình) được tự động lưu vào tài khoản. Đăng nhập trên máy khác để học tiếp.</p>
-        <div class="cta"><a class="btn" href="#movers">Học Movers</a><a class="btn" href="#flyers">Học Flyers</a></div>
+        <div class="cta"><a class="btn" href="#movers">Học Movers</a><a class="btn" href="#flyers">Học Flyers</a><a class="btn" href="#ket">Học KET</a><a class="btn" href="#pet">Học PET</a></div>
       </div>
       <h2>Quản lý</h2>
       <p><button type="button" class="btn ghost" id="out">Đăng xuất</button></p>

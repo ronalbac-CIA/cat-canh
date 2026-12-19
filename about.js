@@ -15,12 +15,13 @@ function viewAbout(app) {
     <p>Làm web có tốn thời gian hơn ngồi dạy không? Có, và tốn hơn nhiều. Nhưng bù lại, web không bao giờ mệt, không bao giờ cáu, và giảng lại lần thứ mười lăm vẫn vui vẻ y như lần đầu. 😄</p>
 
     <h2>Trong Cất Cánh có gì?</h2>
+    <p>Bốn trình độ: <a href="#movers">Movers</a>, <a href="#flyers">Flyers</a>, <a href="#ket">KET</a> và <a href="#pet">PET</a>. Mỗi trình độ có:</p>
     <ul class="ablist">
       <li>📚 <b>Từ vựng theo chủ đề</b>, có hình và phát âm.</li>
       <li>🧩 <b>Ngữ pháp</b> giải thích bằng tiếng Việt, có bài luyện ngay sau đó.</li>
-      <li>🎬 <b>Bài học có video</b> bằng tiếng Anh, phụ đề tiếng Việt, kèm mẹo làm bài.</li>
+      <li>🎬 <b>Bài học cách làm từng phần</b> kèm mẹo; Movers và Flyers có thêm video tiếng Anh, phụ đề tiếng Việt.</li>
       <li>✍️ <b>Luyện từng phần</b> Reading &amp; Writing, Listening, Speaking.</li>
-      <li>⏱️ <b>Đề thi thử</b> có tính giờ, chấm điểm và "khiên" ước tính.</li>
+      <li>⏱️ <b>Đề thi thử</b> có tính giờ, chấm điểm, ước tính số khiên (Movers, Flyers) hoặc điểm thang Cambridge (KET, PET).</li>
       <li>☁️ <b>Lưu tiến độ</b> trên máy, hoặc <a href="#account">trong tài khoản</a> để học tiếp trên máy khác.</li>
     </ul>
     <p>Tất cả bài luyện đều do Cất Cánh tự biên soạn theo cấu trúc bài thi, không sao chép đề thi chính thức. Trang không liên kết với Cambridge University Press &amp; Assessment. Miễn phí và không quảng cáo.</p>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cất Cánh — ôn thi Cambridge Movers, Flyers</title>
-<meta name="claude:search" content="Website ôn thi tiếng Anh Cambridge cho trẻ em, trình độ Movers (A1) và Flyers (A2): từ vựng theo chủ đề có hình và phát âm, ngữ pháp giải thích bằng tiếng Việt có bài luyện, bài học kèm video, luyện từng phần Reading & Writing, Listening, Speaking và làm đề thi thử có tính giờ. Giao diện bầu trời xanh, vui nhộn cho học sinh tiểu học; lưu tiến độ trên máy hoặc trong tài khoản online. Còn gọi là luyện thi YLE, Starters, Movers, Flyers.">
+<title>Cất Cánh — ôn thi Cambridge Movers, Flyers, KET, PET</title>
+<meta name="claude:search" content="Website ôn thi tiếng Anh Cambridge cho học sinh, trình độ Movers (A1), Flyers (A2), KET (A2 Key) và PET (B1 Preliminary): từ vựng theo chủ đề có hình và phát âm, ngữ pháp giải thích bằng tiếng Việt có bài luyện, bài học kèm video, luyện từng phần Reading & Writing, Listening, Speaking và làm đề thi thử có tính giờ. Giao diện bầu trời xanh, vui nhộn cho học sinh tiểu học; lưu tiến độ trên máy hoặc trong tài khoản online. Còn gọi là luyện thi YLE, Starters, Movers, Flyers, KET, PET.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
@@ -16,15 +16,15 @@
     <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 20 36 6 26 34 19 23Z" fill="#fff"/><path d="M19 23 36 6 22 27Z" fill="#cfe6ff"/><path d="M19 23 17 31 22 27Z" fill="#9cc8f2"/></svg>
     <span>Cất Cánh</span>
   </a>
-  <div class="lvsw" role="group" aria-label="Chọn trình độ"><a href="#movers" data-lv="movers">Movers</a><a href="#flyers" data-lv="flyers">Flyers</a></div>
+  <select id="lvsel" class="lvsel" aria-label="Chọn trình độ"><option value="" disabled selected>Trình độ</option><option value="movers">Movers · A1</option><option value="flyers">Flyers · A2</option><option value="ket">KET · A2</option><option value="pet">PET · B1</option></select>
   <nav class="nav scroll" aria-label="Mục chính"></nav>
   <a id="acct" class="acct" href="#account" hidden>Đăng nhập</a>
 </header>
 <main id="app"><p class="loading">Đang mở bài học…</p></main>
 <footer class="foot">
   <div class="wrap">
-    <p><b>Cất Cánh</b> — luyện thi tiếng Anh thiếu nhi theo cấu trúc Cambridge English: Young Learners (Starters, Movers, Flyers).</p>
-    <p class="small">Toàn bộ bài luyện do Cất Cánh tự biên soạn, video bài giảng do AI soạn và đọc (giọng Microsoft), không phải đề thi chính thức. Trang không liên kết với Cambridge University Press &amp; Assessment. Kết quả "khiên" chỉ là ước tính để bé tự theo dõi.</p>
+    <p><b>Cất Cánh</b> — luyện thi tiếng Anh theo cấu trúc các bài thi Cambridge English: Movers, Flyers, A2 Key (KET) và B1 Preliminary (PET).</p>
+    <p class="small">Toàn bộ bài luyện do Cất Cánh tự biên soạn, video bài giảng và bài nghe do AI soạn và đọc (giọng Microsoft), không phải đề thi chính thức. Trang không liên kết với Cambridge University Press &amp; Assessment. Số khiên và điểm thang Cambridge chỉ là ước tính để bé tự theo dõi.</p>
     <p class="small"><a href="#about">Về Cất Cánh</a> · <a href="#about" data-gopy>Góp ý</a> · <a href="https://www.linkedin.com/in/ronalbac/" target="_blank" rel="noopener">LinkedIn</a></p>
   </div>
 </footer>
@@ -44,6 +44,18 @@
 <script src="data/movers/test2.js"></script>
 <script src="data/movers/test3.js"></script>
 <script src="data/movers/test4.js"></script>
+<script src="data/ket/vocab.js"></script>
+<script src="data/ket/grammar.js"></script>
+<script src="data/ket/lessons.js"></script>
+<script src="data/ket/audio.js"></script>
+<script src="data/ket/test1.js"></script>
+<script src="data/ket/test2.js"></script>
+<script src="data/pet/vocab.js"></script>
+<script src="data/pet/grammar.js"></script>
+<script src="data/pet/lessons.js"></script>
+<script src="data/pet/audio.js"></script>
+<script src="data/pet/test1.js"></script>
+<script src="data/pet/test2.js"></script>
 <script src="app.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script src="cloud.js"></script>

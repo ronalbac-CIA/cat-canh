@@ -20,10 +20,10 @@ for (const [lv, S] of Object.entries(SPEC)) {
   const ctx = { window: {} }; vm.createContext(ctx);
   const dir = path.join(root, "data", lv);
   const tests = fs.readdirSync(dir).filter(f => /^test\d+\.js$/.test(f)).sort();
-  for (const f of ["vocab.js", "grammar.js", "lessons.js", "audio.js", ...tests]) if (fs.existsSync(path.join(dir, f))) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx);
+  for (const f of ["vocab.js", "grammar.js", "lessons.js", "audio.js", "videos.js", ...tests]) if (fs.existsSync(path.join(dir, f))) vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx);
   const D = ctx.window[S.obj], keys = { A: 0, B: 0, C: 0, D: 0 };
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  for (const f of ["vocab.js", "grammar.js", "lessons.js", "audio.js", ...tests]) ok(html.includes(`data/${lv}/${f}"`), `index.html missing data/${lv}/${f}`);
+  for (const f of ["vocab.js", "grammar.js", "lessons.js", "audio.js", "videos.js", ...tests]) ok(html.includes(`data/${lv}/${f}"`), `index.html missing data/${lv}/${f}`);
   const abc = (q, n, w) => { ok(q.o.length === n && q.o[q.a] !== undefined && new Set(q.o.map(x => x.l || x)).size === n, w + " options"); if (n) keys["ABCD"[q.a]]++; };
   for (const t of D.tests) for (const sk of ["rw", "rd", "wr", "ls", "sp"]) {
     if (!S[sk]) { ok(!t[sk], t.id + " extra " + sk); continue; }
@@ -72,6 +72,12 @@ for (const [lv, S] of Object.entries(SPEC)) {
   for (const [id, s] of list) { const a = A[id]; if (!a) { err.push(`${lv} audio missing ${id}`); continue; }
     ok(a.h === hashOf(s), `${lv} audio ${id} không khớp lời thoại hiện tại`); ok(a.c.length === s.length, `${lv} audio cues ${id}`);
     const f = path.join(root, a.f); ok(fs.existsSync(f), `${lv} audio file ${a.f}`); if (fs.existsSync(f)) mb += fs.statSync(f).size / 1e6; secs += a.d; }
+  // clip bài giảng
+  const VD = D.videos || {}; let vmb = 0, vs = 0;
+  for (const l of D.lessons) { const v = VD[l.id]; if (!v) { err.push(`${lv} clip missing ${l.id}`); continue; }
+    for (const p of [v.file, v.poster]) { const q = path.join(root, p); ok(fs.existsSync(q) && fs.statSync(q).size > 5000, `${lv} clip file ${p}`); if (fs.existsSync(q)) vmb += fs.statSync(q).size / 1e6; } ok(v.dur > 90 && v.dur < 240, `${lv} clip length ${l.id} ${v.dur}`); vs += v.dur; }
+  ok(Object.keys(VD).every(k => D.lessons.some(l => l.id === k)), `${lv} clip extra`);
+  console.log(`${lv}: clips ${Object.keys(VD).length}/${D.lessons.length}, ${Math.round(vs / 60)} min, ${vmb.toFixed(1)} MB`);
   ok(Object.keys(A).length === list.length, `${lv} audio extra entries`);
   console.log(`${lv}: tests ${D.tests.length}, vocab ${D.vocab.length}/${words}, grammar ${G.length}/${D.grammar.reduce((a, g) => a + g.qs.length, 0)} qs, lessons ${L.length}, plan ${items.length}, audio ${list.length} clips ${Math.round(secs / 60)} min ${mb.toFixed(1)} MB, key spread ${JSON.stringify(keys)}`);
 }

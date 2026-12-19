@@ -1,6 +1,6 @@
 node_modules/
 *.partial.mp4
 videos/videos.json
-videos/movers/videos.json
+videos/*/videos.json
 .vercel
 *.bak

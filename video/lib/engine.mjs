@@ -81,6 +81,7 @@ export function box(ctx, x, y, w, h, { fill = C.card, stroke = C.line, r = 18, a
 }
 
 // ---------- subtitles: Vietnamese (large) + English (small) ----------
+export const warnings = new Set();
 const sentences = (s) => String(s).split(/(?<=[.!?])\s+(?=[A-ZÀ-Ỹ"'‘“(0-9])/u).filter(Boolean);
 function partAt(str, t, dur) {
   const parts = sentences(str);
@@ -92,11 +93,12 @@ function partAt(str, t, dur) {
 export const WHO = { M: ["Man", "Người đàn ông"], W: ["Woman", "Người phụ nữ"], B: ["Boy", "Cậu bé"], G: ["Girl", "Cô bé"], E: ["Examiner", "Giám khảo"], K: ["Child", "Em"] };
 function drawSubtitle(ctx, b, t) {
   if (!b.audioDur || b.sub === false || t > b.audioDur + 0.4) return;
-  const who = b.voice && WHO[b.voice];
+  const who = b.voice && (b.who || WHO)[b.voice];
   let en = partAt(b.en, t, b.audioDur), vi = b.vi ? partAt(b.vi, t, b.audioDur) : "";
   if (who) { en = `${who[0]}: ${en}`; vi = vi && `${who[1]}: ${vi}`; }
-  const enL = wrap(ctx, en, W - 220, 21, 400).slice(0, 2);
-  const viL = vi ? wrap(ctx, vi, W - 220, 27, 700).slice(0, 2) : [];
+  const enAll = wrap(ctx, en, W - 220, 21, 400), viAll = vi ? wrap(ctx, vi, W - 220, 27, 700) : [];
+  if (enAll.length > 2 || viAll.length > 2) warnings.add(`${b.si}.${b.bi} subtitle cut: ${vi}`);
+  const enL = enAll.slice(0, 2), viL = viAll.slice(0, 2);
   const h = enL.length * 27 + viL.length * 35 + 26;
   const y0 = H - h - 14;
   ctx.save();
@@ -121,6 +123,14 @@ const VOICES = {
   E: { name: "en-GB-RyanNeural", rate: "-10%" },
   K: { name: "en-GB-MaisieNeural", rate: "-6%" },
 };
+// KET/PET: giọng thiếu niên, trùng giọng với các bài nghe trên website.
+export const TEEN_VOICES = {
+  ...VOICES,
+  W: { name: "en-IE-EmilyNeural", rate: "-6%" },
+  B: { name: "en-GB-ThomasNeural", rate: "-6%", pitch: "+14%" },
+  G: { name: "en-GB-LibbyNeural", rate: "-6%", pitch: "+6%" },
+  K: { name: "en-GB-LibbyNeural", rate: "-6%", pitch: "+6%" },
+};
 async function speakOnce(str, file, v) {
   const tmp = fs.mkdtempSync(path.join(path.dirname(file), "tmp-"));
   try {
@@ -144,10 +154,14 @@ async function speak(str, file, v) {
   }
 }
 function duration(file) {
-  const r = spawnSync(ffmpegPath, ["-hide_banner", "-i", file], { encoding: "utf8" });
-  const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(r.stderr);
-  if (!m) throw new Error("cannot read duration of " + file);
-  return +m[1] * 3600 + +m[2] * 60 + +m[3];
+  // ffmpeg đôi khi không khởi động được khi máy đang bận: thử lại vài lần
+  for (let k = 1; ; k++) {
+    const r = spawnSync(ffmpegPath, ["-hide_banner", "-i", file], { encoding: "utf8" });
+    const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(r.stderr || "");
+    if (m) return +m[1] * 3600 + +m[2] * 60 + +m[3];
+    if (k >= 5) throw new Error(`cannot read duration of ${file}: ${r.error || r.stderr}`);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500 * k);
+  }
 }
 
 // ---------- timeline & render ----------
@@ -158,9 +172,9 @@ async function timeline(lesson, outDir) {
   let clock = 0;
   for (const [si, scene] of lesson.scenes.entries()) {
     for (const [bi, beat] of scene.beats.entries()) {
-      const b = { ...beat, scene, si, bi, start: clock };
+      const b = { ...beat, scene, si, bi, start: clock, who: lesson.who };
       if (beat.en) {
-        const v = VOICES[beat.voice ?? "T"];
+        const v = (lesson.voices ?? VOICES)[beat.voice ?? "T"];
         const spoken = beat.say ?? beat.en;
         const hash = crypto.createHash("sha1").update(JSON.stringify(v) + spoken).digest("hex").slice(0, 14);
         b.audio = path.join(audioDir, `${hash}.mp3`);
@@ -193,7 +207,7 @@ export async function stills(lesson, outDir) {
     drawFrame(ctx, lesson, b, t, b.start + t, total);
     fs.writeFileSync(path.join(dir, `${String(b.si).padStart(2, "0")}-${String(b.bi).padStart(2, "0")}.png`), canvas.toBuffer("image/png"));
   }
-  return { dir, total };
+  return { dir, total, warnings: [...warnings].splice(0) };
 }
 export async function render(lesson, outDir, mp4) {
   fs.mkdirSync(outDir, { recursive: true });
@@ -219,14 +233,21 @@ export async function render(lesson, outDir, mp4) {
   const done = new Promise((res, rej) => ff.on("close", (code) => (code === 0 ? res() : rej(new Error("ffmpeg exit " + code)))));
   const canvas = createCanvas(W, H), ctx = canvas.getContext("2d");
   const nFrames = Math.ceil(total * FPS);
-  let bi = 0;
+  let bi = 0, key = "", frame = null;
   for (let f = 0; f < nFrames; f++) {
     const time = f / FPS;
     while (bi < beats.length - 1 && time >= beats[bi].start + beats[bi].dur) bi++;
     const b = beats[bi];
-    drawFrame(ctx, lesson, b, time - b.start, time, total);
-    const px = ctx.getImageData(0, 0, W, H).data;
-    if (!ff.stdin.write(Buffer.from(px.buffer, px.byteOffset, px.byteLength))) await new Promise((r) => ff.stdin.once("drain", r));
+    // Chỉ vẽ lại khi hình có thể đổi: hiệu ứng đầu mỗi đoạn (3,3 s), đồng hồ đếm ngược, phụ đề, thanh tiến độ.
+    const t = time - b.start, sub = b.audioDur && t <= b.audioDur + 0.4 ? partAt(b.en, t, b.audioDur) + "|" + (b.vi ? partAt(b.vi, t, b.audioDur) : "") : "";
+    const k = [bi, t < 3.3 || !b.audio ? f : "", sub, Math.round((W * time) / total)].join("|");
+    if (k !== key) {
+      key = k;
+      drawFrame(ctx, lesson, b, t, time, total);
+      const px = ctx.getImageData(0, 0, W, H).data;
+      frame = Buffer.from(px.buffer, px.byteOffset, px.byteLength);
+    }
+    if (!ff.stdin.write(frame)) await new Promise((r) => ff.stdin.once("drain", r));
     if (f % (FPS * 30) === 0) console.log(`frame ${f}/${nFrames}`);
   }
   ff.stdin.end();

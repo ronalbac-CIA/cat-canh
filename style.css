@@ -61,12 +61,14 @@ img{max-width:100%}
 .h{margin-bottom:18px}
 
 /* levels & papers */
+.recslot{margin-top:14px}.sp+.lbox{margin-top:14px}.ppl+h3,.ppl+h2,.ppl+*{margin-top:20px}
 .levels,.papers,.skills,.mocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .level{position:relative;border-radius:22px;padding:22px;background:var(--soft);border:2px solid var(--line);color:var(--ink);text-decoration:none}
 .level.on{background:var(--sun);border-color:var(--sun);color:#2b2000}
 .level.off{opacity:.75}
 .lv{font-weight:800;font-size:14px}
 .level h3{font-size:30px;margin:.2em 0}
+@media(min-width:1000px){.levels{grid-template-columns:repeat(5,1fr)}.levels .level{padding-inline:18px}}
 .soon{display:inline-block;margin-top:6px;font-weight:700;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--line)}
 .go{font-weight:800}
 .paper{display:block;border-radius:22px;padding:22px;color:#fff;text-decoration:none}

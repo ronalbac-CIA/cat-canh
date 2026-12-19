@@ -608,7 +608,7 @@ function scaleBox(sk, res) {
     const s = x.p.reduce((a, i) => a + res[i].s, 0);
     if (x.p.some(i => res[i].wait)) return `<div class="scl"><b>${x.t}</b><span>chờ chấm</span></div>`;
     const v = toScale(x, s);
-    const lv = v == null || v < C.low ? `chưa tới mức ${prev}` : v >= C.up ? `đạt, ở mức ${next}` : v >= C.pass ? `đạt mức ${LV.cefr}` : `ở mức ${prev}, gần đạt ${LV.cefr} hơn khi tới ${C.pass}`;
+    const lv = v == null || v < C.low ? `chưa tới mức ${prev}` : v >= C.up ? `đạt, ở mức ${next}` : v >= C.pass ? `đạt mức ${LV.cefr}` : `ở mức ${prev}; từ ${C.pass} là đạt ${LV.cefr}`;
     return `<div class="scl${v >= C.pass ? ' good' : ''}"><b>${x.t}: ${s}/${x.m}</b><span class="big">${v == null ? 'dưới ' + x.r[0][1] : '≈ ' + v}</span><span>${lv}</span></div>`;
   }).join('')}</div><p class="small">Điểm ước tính trên thang Cambridge. Kết quả thi thật là trung bình cả 4 kỹ năng; cần từ ${C.pass} để đạt ${LV.cefr}.</p>`;
 }
@@ -1300,6 +1300,8 @@ function route() {
       fn(m);
       const k = nav === 1 ? m[1] : nav;
       $$('.nav a').forEach(a => a.classList.toggle('on', a.dataset.k === k));
+      // Trên điện thoại, tab đang mở luôn nằm trong tầm nhìn.
+      $$('.scroll').forEach(b => { const x = $('.on', b); if (x) b.scrollLeft += x.getBoundingClientRect().left - b.getBoundingClientRect().left - (b.clientWidth - x.offsetWidth) / 2; });
       window.scrollTo(0, 0);
       return;
     }
